@@ -1,0 +1,27 @@
+version: '3.9'
+
+services:
+  chromadb:
+    image: chromadb/chroma:latest
+    container_name: chromadb-server
+    volumes:
+      - ./chroma_data:/chroma/chroma
+    environment:
+      - IS_PERSISTENT=TRUE
+      - ANONYMIZED_TELEMETRY=FALSE
+    ports:
+      - "8000:8000"
+
+  code-expert-ui:
+    build: .
+    container_name: code-expert-streamlit
+    depends_on:
+      - chromadb
+    ports:
+      - "8501:8501"
+    env_file: ../.env
+    environment:
+      - CHROMA_HOST=chromadb
+    volumes:
+      - .:/app
+    command: streamlit run app.py --server.port=8501 --server.address=0.0.0.0
